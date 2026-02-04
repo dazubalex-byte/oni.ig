@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Instagram Feed Planner</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --chip:#f3f4f6;
+      --link:#2563eb;
+      --shadow: 0 10px 30px rgba(17,24,39,.08);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    /* Header (like screenshot) */
+    .profile{
+      display:flex;
+      gap: 20px;
+      align-items:flex-start;
+      padding: 10px 6px 22px;
+      border-bottom:1px solid var(--line);
+    }
+    .avatar{
+      width: 118px;
+      height: 118px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #d1d5db;
+      flex: 0 0 auto;
+    }
+    .avatar img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+    .avatar .avatarHint{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#9ca3af;
+      font-size: 13px;
+      text-align:center;
+      padding: 10px;
+    }
+    .avatarBtn{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      user-select:none;
+    }
+    .avatarBtn button{
+      border:1px solid var(--line);
+      background:white;
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      box-shadow: 0 1px 0 rgba(0,0,0,.03);
+    }
+    .avatarBtn button:hover{background:#fafafa}
+    .info{
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .nameRow{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .handle{
+      font-size: 34px;
+      line-height: 1.05;
+      font-weight: 750;
+      margin: 4px 0 6px;
+      word-break: break-word;
+    }
+    .subtitle{
+      font-size: 18px;
+      font-weight: 650;
+      color: #374151;
+      margin: 0 0 18px;
+    }
+    .bio{
+      color:#111827;
+      font-size: 18px;
+      line-height: 1.55;
+      margin: 0 0 14px;
+      white-space: pre-wrap;
+    }
+    .link{
+      display:inline-block;
+      font-size: 18px;
+      color: var(--link);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .link:hover{ text-decoration: underline; }
+
+    /* Editable look */
+    [contenteditable="true"]{
+      outline: none;
+      border-radius: 10px;
+      padding: 2px 6px;
+      margin-left: -6px;
+      margin-right: -6px;
+    }
+    [contenteditable="true"]:focus{
+      background: #f9fafb;
+      box-shadow: inset 0 0 0 1px #e5e7eb;
+    }
+
+    /* Planner toolbar */
+    .plannerTop{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 6px;
+    }
+    .leftTools{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+    .refreshIcon{
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background:white;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+    }
+    .refreshIcon:hover{background:#fafafa}
+    .pill{
+      height: 44px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: #111827;
+      color:white;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: default;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .dots{
+      height: 44px;
+      width: 44px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background:white;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+    }
+    .dots:hover{background:#fafafa}
+    .rightTools{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+    .btn{
+      height: 44px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background:white;
+      padding: 0 14px;
+      font-weight: 650;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .btn:hover{background:#fafafa}
+    .btn.danger{ border-color:#fecaca; background:#fff1f2; }
+    .hint{
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: -6px;
+      padding: 0 6px 12px;
+    }
+
+    /* Grid */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 8px 6px 0;
+    }
+    .tile{
+      position: relative;
+      border-radius: 16px;
+      background: #f3f4f6;
+      overflow:hidden;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(0,0,0,.03);
+    }
+    .tile .pin{
+      position:absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      opacity: .65;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.15));
+      pointer-events:none;
+    }
+    .tile img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+    .tile.empty{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#9ca3af;
+      font-weight: 650;
+      letter-spacing:.2px;
+    }
+    .tile.dragging{
+      opacity:.55;
+      outline: 2px dashed #9ca3af;
+      outline-offset: -6px;
+    }
+    .tile.dropTarget{
+      outline: 2px solid #111827;
+      outline-offset: -6px;
+    }
+
+    /* Small remove button */
+    .remove{
+      position:absolute;
+      left: 10px;
+      top: 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.8);
+      background: rgba(17,24,39,.55);
+      color:white;
+      width: 30px;
+      height: 30px;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity .15s ease;
+    }
+    .tile:hover .remove{opacity:1}
+
+    /* Dropzone */
+    .dropzone{
+      margin: 10px 6px 0;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      color: var(--muted);
+      text-align:center;
+      background: #fafafa;
+    }
+    .dropzone.dragover{
+      border-color:#111827;
+      color:#111827;
+      background:#f3f4f6;
+    }
+
+    @media (max-width: 720px){
+      .handle{font-size: 28px;}
+      .subtitle,.bio,.link{font-size: 16px;}
+      .grid{gap: 10px;}
+      .avatar{width: 98px;height: 98px;}
+      .plannerTop{flex-direction: column; align-items: stretch;}
+      .rightTools{justify-content:flex-start;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <section class="profile">
+      <div>
+        <div class="avatar" id="avatar">
+          <img id="avatarImg" alt="Profile photo" style="display:none;">
+          <div class="avatarHint" id="avatarHint">Нажми “Upload photo”<br>чтобы поставить аватар</div>
+        </div>
+
+        <div class="avatarBtn">
+          <button id="uploadAvatarBtn" type="button">Upload photo</button>
+          <button id="removeAvatarBtn" type="button">Remove</button>
+          <input id="avatarInput" type="file" accept="image/*" hidden />
+        </div>
+      </div>
+
+      <div class="info">
+        <div class="nameRow">
+          <div style="min-width:0">
+            <div class="handle" id="handle" contenteditable="true" spellcheck="false">itssoftgirlera</div>
+            <div class="subtitle" id="subtitle" contenteditable="true" spellcheck="false">The Soft Girl Minimalist</div>
+          </div>
+        </div>
+
+        <div class="bio" id="bio" contenteditable="true" spellcheck="false">🌸 Soft skin, happy vibes
+✨ Glow in 3 steps
+🛁 Self care but make it aesthetic</div>
+
+        <a class="link" href="#" id="link" contenteditable="true" spellcheck="false">yourwebsitelink.com</a>
+      </div>
+    </section>
+
+    <section class="plannerTop">
+      <div class="leftTools">
+        <button class="refreshIcon" id="resetViewBtn" title="Reset highlight" type="button">
+          <!-- refresh icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+            <path d="M21 3v6h-6" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="pill">
+          <span style="opacity:.92">Plan grid</span>
+        </div>
+        <button class="dots" id="dotsBtn" title="Menu (demo)" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="5" cy="12" r="2" fill="#111827"/>
+            <circle cx="12" cy="12" r="2" fill="#111827"/>
+            <circle cx="19" cy="12" r="2" fill="#111827"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="rightTools">
+        <button class="btn" id="addPhotosBtn" type="button">Add photos</button>
+        <button class="btn" id="addEmptyRowBtn" type="button">+ Row</button>
+        <button class="btn danger" id="clearGridBtn" type="button">Clear grid</button>
+        <input id="photosInput" type="file" accept="image/*" multiple hidden />
+      </div>
+    </section>
+
+    <div class="hint">
+      Подсказка: перетаскивай картинки мышкой. Можно также <b>бросать файлы</b> на страницу в зону ниже.
+    </div>
+
+    <div class="dropzone" id="dropzone">Drop photos here to add them to the grid</div>
+
+    <section class="grid" id="grid" aria-label="Feed planner grid"></section>
+  </div>
+
+  <script>
+    // ---------- State ----------
+    const STORAGE_KEY = "ig_planner_v1";
+    const DEFAULT = {
+      header: {
+        handle: "itssoftgirlera",
+        subtitle: "The Soft Girl Minimalist",
+        bio: "🌸 Soft skin, happy vibes\n✨ Glow in 3 steps\n🛁 Self care but make it aesthetic",
+        link: "yourwebsitelink.com",
+        avatarDataUrl: null
+      },
+      // tiles: array of dataUrl|null
+      tiles: Array.from({length: 9}, () => null) // start 3x3
+    };
+
+    let state = loadState();
+
+    // ---------- Elements ----------
+    const gridEl = document.getElementById("grid");
+    const handleEl = document.getElementById("handle");
+    const subtitleEl = document.getElementById("subtitle");
+    const bioEl = document.getElementById("bio");
+    const linkEl = document.getElementById("link");
+
+    const avatarInput = document.getElementById("avatarInput");
+    const uploadAvatarBtn = document.getElementById("uploadAvatarBtn");
+    const removeAvatarBtn = document.getElementById("removeAvatarBtn");
+    const avatarImg = document.getElementById("avatarImg");
+    const avatarHint = document.getElementById("avatarHint");
+
+    const photosInput = document.getElementById("photosInput");
+    const addPhotosBtn = document.getElementById("addPhotosBtn");
+    const addEmptyRowBtn = document.getElementById("addEmptyRowBtn");
+    const clearGridBtn = document.getElementById("clearGridBtn");
+
+    const dropzone = document.getElementById("dropzone");
+
+    // ---------- Init ----------
+    hydrateHeader();
+    renderGrid();
+
+    // Save header on edits
+    [handleEl, subtitleEl, bioEl, linkEl].forEach(el => {
+      el.addEventListener("input", () => {
+        state.header.handle = handleEl.innerText.trim() || "username";
+        state.header.subtitle = subtitleEl.innerText.trim() || "";
+        state.header.bio = bioEl.innerText.replace(/\u00A0/g, ""); // keep newlines
+        state.header.link = linkEl.innerText.trim() || "";
+        persist();
+      });
+    });
+
+    // Make link clickable even though editable
+    linkEl.addEventListener("blur", () => {
+      const txt = linkEl.innerText.trim();
+      linkEl.href = normalizeUrl(txt);
+      persist();
+    });
+
+    // Avatar upload
+    uploadAvatarBtn.addEventListener("click", () => avatarInput.click());
+    avatarInput.addEventListener("change", async () => {
+      const file = avatarInput.files?.[0];
+      if (!file) return;
+      const dataUrl = await fileToDataUrl(file);
+      state.header.avatarDataUrl = dataUrl;
+      hydrateHeader();
+      persist();
+      avatarInput.value = "";
+    });
+
+    removeAvatarBtn.addEventListener("click", () => {
+      state.header.avatarDataUrl = null;
+      hydrateHeader();
+      persist();
+    });
+
+    // Add photos
+    addPhotosBtn.addEventListener("click", () => photosInput.click());
+    photosInput.addEventListener("change", async () => {
+      const files = Array.from(photosInput.files || []);
+      if (!files.length) return;
+      await addPhotos(files);
+      photosInput.value = "";
+    });
+
+    addEmptyRowBtn.addEventListener("click", () => {
+      state.tiles.push(null, null, null);
+      persist();
+      renderGrid();
+    });
+
+    clearGridBtn.addEventListener("click", () => {
+      if (!confirm("Очистить всю сетку?")) return;
+      state.tiles = state.tiles.map(() => null);
+      persist();
+      renderGrid();
+    });
+
+    // Dropzone
+    ["dragenter","dragover"].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave","drop"].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("dragover");
+      });
+    });
+    dropzone.addEventListener("drop", async (e) => {
+      const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith("image/"));
+      if (!files.length) return;
+      await addPhotos(files);
+    });
+
+    // ---------- Functions ----------
+    function hydrateHeader(){
+      handleEl.innerText = state.header.handle || "";
+      subtitleEl.innerText = state.header.subtitle || "";
+      bioEl.innerText = state.header.bio || "";
+      linkEl.innerText = state.header.link || "";
+      linkEl.href = normalizeUrl(state.header.link || "");
+
+      if (state.header.avatarDataUrl){
+        avatarImg.src = state.header.avatarDataUrl;
+        avatarImg.style.display = "block";
+        avatarHint.style.display = "none";
+      } else {
+        avatarImg.removeAttribute("src");
+        avatarImg.style.display = "none";
+        avatarHint.style.display = "flex";
+      }
+    }
+
+    function renderGrid(){
+      gridEl.innerHTML = "";
+
+      state.tiles.forEach((dataUrl, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "tile" + (dataUrl ? "" : " empty");
+        tile.draggable = !!dataUrl; // only images draggable
+        tile.dataset.index = String(idx);
+
+        // pin icon (decorative like screenshot)
+        const pin = document.createElementNS("http://www.w3.org/2000/svg","svg");
+        pin.setAttribute("viewBox","0 0 24 24");
+        pin.setAttribute("class","pin");
+        pin.innerHTML = `<path d="M14 2l8 8-3 3-2-2-4 4 2 2-3 3-8-8 3-3 2 2 4-4-2-2 3-3z" fill="rgba(255,255,255,.75)"/>`;
+        tile.appendChild(pin);
+
+        if (dataUrl){
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = "Feed photo";
+          tile.appendChild(img);
+
+          const remove = document.createElement("button");
+          remove.className = "remove";
+          remove.type = "button";
+          remove.title = "Remove photo";
+          remove.textContent = "×";
+          remove.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.tiles[idx] = null;
+            persist();
+            renderGrid();
+          });
+          tile.appendChild(remove);
+        } else {
+          tile.textContent = "Empty";
+          tile.addEventListener("click", () => {
+            // quick add into that slot
+            photosInput.click();
+            // we store the "preferred index" for first image
+            photosInput.dataset.targetIndex = String(idx);
+            // reset after selection handled in addPhotos()
+          });
+        }
+
+        // Drag & Drop reorder
+        tile.addEventListener("dragstart", (e) => {
+          if (!state.tiles[idx]) return e.preventDefault();
+          tile.classList.add("dragging");
+          e.dataTransfer.setData("text/plain", String(idx));
+          e.dataTransfer.effectAllowed = "move";
+        });
+        tile.addEventListener("dragend", () => tile.classList.remove("dragging"));
+
+        tile.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          const from = Number(e.dataTransfer.getData("text/plain"));
+          if (Number.isNaN(from) || from === idx) return;
+          tile.classList.add("dropTarget");
+          e.dataTransfer.dropEffect = "move";
+        });
+        tile.addEventListener("dragleave", () => tile.classList.remove("dropTarget"));
+
+        tile.addEventListener("drop", (e) => {
+          e.preventDefault();
+          tile.classList.remove("dropTarget");
+          const from = Number(e.dataTransfer.getData("text/plain"));
+          if (Number.isNaN(from) || from === idx) return;
+          swapTiles(from, idx);
+        });
+
+        // Allow dropping files directly onto a tile
+        tile.addEventListener("dragover", (e) => {
+          if (e.dataTransfer?.types?.includes("Files")) {
+            e.preventDefault();
+          }
+        });
+        tile.addEventListener("drop", async (e) => {
+          const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith("image/"));
+          if (!files.length) return;
+          e.preventDefault();
+          const first = files[0];
+          const dataUrl = await fileToDataUrl(first);
+          state.tiles[idx] = dataUrl;
+          persist();
+          renderGrid();
+        });
+
+        gridEl.appendChild(tile);
+      });
+    }
+
+    function swapTiles(a, b){
+      const tmp = state.tiles[a];
+      state.tiles[a] = state.tiles[b];
+      state.tiles[b] = tmp;
+      persist();
+      renderGrid();
+    }
+
+    async function addPhotos(files){
+      // if user clicked an empty tile, we try placing first image there
+      const targetIndexStr = photosInput.dataset.targetIndex;
+      const targetIndex = targetIndexStr ? Number(targetIndexStr) : null;
+      delete photosInput.dataset.targetIndex;
+
+      // convert all to dataURLs
+      const dataUrls = [];
+      for (const f of files){
+        dataUrls.push(await fileToDataUrl(f));
+      }
+
+      // helper: find next empty slot
+      const nextEmpty = () => state.tiles.findIndex(x => !x);
+
+      // place first into target if valid & empty
+      let start = 0;
+      if (targetIndex !== null && Number.isFinite(targetIndex) && !state.tiles[targetIndex]){
+        state.tiles[targetIndex] = dataUrls[0];
+        start = 1;
+      }
+
+      // place rest into empty spots; extend grid if needed
+      for (let i = start; i < dataUrls.length; i++){
+        let idx = nextEmpty();
+        if (idx === -1){
+          // add a new row
+          state.tiles.push(null, null, null);
+          idx = nextEmpty();
+        }
+        state.tiles[idx] = dataUrls[i];
+      }
+
+      persist();
+      renderGrid();
+    }
+
+    function normalizeUrl(text){
+      const t = (text || "").trim();
+      if (!t) return "#";
+      if (/^https?:\/\//i.test(t)) return t;
+      return "https://" + t;
+    }
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT);
+        const parsed = JSON.parse(raw);
+        // minimal merge for safety
+        return {
+          header: { ...DEFAULT.header, ...(parsed.header || {}) },
+          tiles: Array.isArray(parsed.tiles) ? parsed.tiles : structuredClone(DEFAULT.tiles)
+        };
+      } catch {
+        return structuredClone(DEFAULT);
+      }
+    }
+
+    function persist(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fileToDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+  </script>
+</body>
+</html>
